@@ -28,33 +28,26 @@ O sistema une **Internet das Coisas (IoT)** para alertar o paciente e registrar 
 2. **Alerta Físico:** O LED começa a piscar e o Buzzer toca continuamente para chamar a atenção do paciente.
 3. **Notificação em Nuvem (MQTT):** No mesmo instante em que o alarme dispara, o ESP32 publica uma mensagem no tópico da Adafruit IO: `Alarme Ativo - Tomar Remedio!`.
 4. **Desativação por Sensor (LDR):** Quando o paciente abre a caixa, a luz ambiente incide sobre o sensor LDR. O código detecta a queda no valor analógico (entrada de luz) e desliga os alarmes imediatamente.
-5. **Confirmação de Consumo:** O sistema publica na Adafruit IO: `Remedio Tomado! Caixa Aberta.`, atualizando o Dashboard do médico ou responsável.
+5. **Confirmação de Consumo:** O sistema publica na Adafruit IO: `Remedio Tomado! Caixa Aberta.`, atualizando o Dashboard em tempo real.
 6. **Triagem por Inteligência Artificial:** Ao retirar o medicamento, o paciente o exibe para a câmera do sistema. O script Python detecta o frasco/caixa por cor, valida o objeto e exibe na tela a confirmação "Caixa de Remedio", simulando a verificação de segurança contra erros de medicação.
 
 ---
 
-## 📂 Estrutura do Repositório
+## 🚀 Como Executar e Testar o Projeto
 
-* 📁 `Challenge-Sprint1`
-    * 📄 `sketch.ino`: Código-fonte em C++ do ESP32 para controle do circuito e conexão MQTT.
-    * 📄 `visao.py`: Script em Python para a detecção da caixa de remédios via visão computacional.
-    * 📄 `README.md`: Documentação completa do projeto.
+### Passo 1: Configurar a Nuvem (Adafruit IO)
+1. Crie uma conta gratuita em [io.adafruit.com](https://io.adafruit.com/).
+2. Crie um Feed com o nome exato de: `status-caixa`.
+3. Clique na chave amarela (**My Key**) no topo superior direito e copie o seu **Username** e **Active Key**.
 
----
+### Passo 2: Configurar o Hardware (Wokwi)
+1. Cole o código do arquivo `sketch.ino` no simulador Wokwi.
+2. Certifique-se de adicionar a biblioteca `PubSubClient` no **Library Manager** do menu lateral do Wokwi.
+3. No topo do código, substitua as variáveis `MQTT_USER` e `MQTT_KEY` com as suas credenciais obtidas no passo anterior.
+4. Clique em **Play** para iniciar a simulação.
 
-## 👥 Integrantes do Grupo (Turma 2TDSR)
-*Vitória Rodrigues Martins - RM: 565160
-
-*Augusto Bonomo Júnior - RM: 565155
-
-*Thomas Fontes - RM: 562254
-
-*Gabriel Maciel - RM: RM562795
-
-*Matheus Pereira Molina - RM: RM563399
-
----
-
-## 🔗 Links do Projeto
-* **Simulador do Circuito (Wokwi):** [Cole aqui o link do seu projeto do Wokwi se quiser compartilhar]
-* **Vídeo de Demonstração (YouTube):** [Cole aqui o link do seu vídeo do YouTube depois de gravar]
+### Passo 3: Executar a Visão Computacional (Python)
+1. Certifique-se de ter o Python instalado em sua máquina.
+2. No terminal do seu projeto, instale as dependências necessárias executando:
+   ```bash
+   pip install opencv-python numpy
