@@ -50,4 +50,4 @@ O sistema une **Internet das Coisas (IoT)** para alertar o paciente e registrar 
 1. Certifique-se de ter o Python instalado em sua máquina.
 2. No terminal do seu projeto, instale as dependências necessárias executando:
    ```bash
-   pip install opencv-python numpy
+   pip install opencv-python numpy 
