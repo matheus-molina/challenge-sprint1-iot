@@ -1,53 +1,39 @@
-# Caixa de Remédios Inteligente - Sprint 1 💊
+# Caixa de Remédios Inteligente & ClyvoCare AI 💊🐾
 
-## 📋 Descrição do Projeto
-Este projeto foi desenvolvido como uma Prova de Conceito (PoC) para o Challenge da FIAP. A solução aborda a falta de adesão a tratamentos médicos por esquecimento, criando uma **Caixa de Remédios Inteligente**. 
-
-O sistema une **Internet das Coisas (IoT)** para alertar o paciente e registrar o consumo na nuvem, e **Visão Computacional** para fazer a triagem visual do medicamento, garantindo que o paciente não tome o remédio errado.
+Repositório oficial para a disciplina **Disruptive Architectures: IoT, IoB & Generative AI** no Challenge FIAP 2026 (Parceria CLYVO VET).
 
 ---
 
-## 🛠️ Arquitetura e Tecnologias Utilizadas
+## 🚀 Sprint 2: ClyvoCare AI — Inteligência Artificial Generativa e Preditiva
 
-### 1. Internet das Coisas (IoT)
-* **Microcontrolador:** ESP32 (Simulado no Wokwi)
-* **Protocolo de Comunicação:** MQTT
-* **Plataforma de Nuvem (Dashboard):** Adafruit IO
-* **Componentes Físicos:** Sensor de Luz LDR, Buzzer piezoelétrico e LED indicador.
+### 1. Problema de Negócio (Jornada Clyvo Vet)
+Dentro do ecossistema de cuidado contínuo da **CLYVO VET**, um dos maiores desafios clínicos no acompanhamento domiciliar do pet é a baixa taxa de adesão aos tratamentos prescritos (atrasos recorrentes de administração, esquecimentos e interrupção prematura de antibióticos). Esse quadro gera reincidência de infecções, resistência bacteriana e sobrecarga nos atendimentos emergenciais.
 
-### 2. Visão Computacional
-* **Linguagem:** Python 3
-* **Bibliotecas:** OpenCV (`cv2`) e NumPy
-* **Algoritmo:** Processamento de imagem em espaço de cor HSV para detecção e rastreamento de objetos por cor em tempo real via Webcam.
+O **ClyvoCare AI** integra a telemetria em tempo real da caixa inteligente aos dados cadastrais e prontuários da clínica veterinária, transformando logs brutos de sensores em inteligência médica proativa e humanizada.
 
----
+### 2. Abordagem de IA Escolhida e Justificativa Técnica
+* **Tecnologia:** Inteligência Artificial Generativa baseada em LLM (*Large Language Model* via Google Gemini API) orquestrada com *In-Context Learning* e *Guardrails* veterinários.
+* **Justificativa:** Modelos classificadores tradicionais apenas rotulam dados como "conforme" ou "inconforme". A IA Generativa contextualizada é capaz de correlacionar múltiplas fontes (posologia do prontuário + histórico temporal de aberturas da Smart Box) e gerar saídas orientadas a dois públicos distintos:
+  1. **Comunicação empática com o tutor:** Orientações sem alarmismo, explicando o impacto do atraso e sugerindo adaptações à rotina da casa.
+  2. **Relatório técnico para a equipe clínica:** Score percentual de adesão, detecção de padrões de risco e sugestão de conduta preventiva proativa antes da próxima consulta.
+* **Guardrails Veterinários:** O prompt de sistema possui restrições estritas de segurança para garantir que a IA jamais altere dosagens ou crie prescrições médicas de forma autônoma.
 
-## ⚙️ Como Funciona a Solução?
+### 3. Estrutura e Fluxo dos Dados
+Os dados são unificados em um payload JSON estruturado contendo três camadas essenciais:
+* **Entidade Pet & Tutor:** Identificador, raça, porte, idade e contato do responsável.
+* **Histórico Clínico Clyvo:** Veterinário responsável, diagnóstico, fármaco prescrito, posologia e duração do ciclo.
+* **Telemetria IoT:** ID do dispositivo, horários previstos e carimbos de data/hora do consumo real registrado pelo sensor.
 
-1. **Monitoramento de Tempo:** O ESP32 monitora o tempo decorrido. Ao atingir o intervalo configurado (horário do remédio), ele ativa os alarmes.
-2. **Alerta Físico:** O LED começa a piscar e o Buzzer toca continuamente para chamar a atenção do paciente.
-3. **Notificação em Nuvem (MQTT):** No mesmo instante em que o alarme dispara, o ESP32 publica uma mensagem no tópico da Adafruit IO: `Alarme Ativo - Tomar Remedio!`.
-4. **Desativação por Sensor (LDR):** Quando o paciente abre a caixa, a luz ambiente incide sobre o sensor LDR. O código detecta a queda no valor analógico (entrada de luz) e desliga os alarmes imediatamente.
-5. **Confirmação de Consumo:** O sistema publica na Adafruit IO: `Remedio Tomado! Caixa Aberta.`, atualizando o Dashboard em tempo real.
-6. **Triagem por Inteligência Artificial:** Ao retirar o medicamento, o paciente o exibe para a câmera do sistema. O script Python detecta o frasco/caixa por cor, valida o objeto e exibe na tela a confirmação "Caixa de Remedio", simulando a verificação de segurança contra erros de medicação.
+#### Diagrama da Arquitetura
+![Arquitetura da Solução](arquitetura_solucao.png)
 
----
+#### Fluxo Operacional:
+1. O dispositivo IoT registra a abertura física da caixa e envia o evento de consumo via MQTT/HTTP.
+2. A API do Backend da Clyvo consolida os horários reais com a posologia do prontuário gravado no Banco de Dados.
+3. O módulo **ClyvoCare AI Engine** formata o payload JSON e injeta as diretrizes de contexto para a API do Gemini.
+4. Os resultados são distribuídos: o tutor recebe um lembrete no App Mobile e o veterinário recebe um alerta preventivo no Painel Clínico da Clyvo.
 
-## 🚀 Como Executar e Testar o Projeto
-
-### Passo 1: Configurar a Nuvem (Adafruit IO)
-1. Crie uma conta gratuita em [io.adafruit.com](https://io.adafruit.com/).
-2. Crie um Feed com o nome exato de: `status-caixa`.
-3. Clique na chave amarela (**My Key**) no topo superior direito e copie o seu **Username** e **Active Key**.
-
-### Passo 2: Configurar o Hardware (Wokwi)
-1. Cole o código do arquivo `sketch.ino` no simulador Wokwi.
-2. Certifique-se de adicionar a biblioteca `PubSubClient` no **Library Manager** do menu lateral do Wokwi.
-3. No topo do código, substitua as variáveis `MQTT_USER` e `MQTT_KEY` com as suas credenciais obtidas no passo anterior.
-4. Clique em **Play** para iniciar a simulação.
-
-### Passo 3: Executar a Visão Computacional (Python)
-1. Certifique-se de ter o Python instalado em sua máquina.
-2. No terminal do seu projeto, instale as dependências necessárias executando:
+### 4. Como Executar o Módulo de IA (Python)
+1. Instale as dependências necessárias no terminal:
    ```bash
-   pip install opencv-python numpy 
+   pip install google-genai
